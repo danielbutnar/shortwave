@@ -123,7 +123,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 {
 const GH='https://github.com/danielbutnar/';
 // f: MHz. t/b per language. Real data from the public profile, 2026-12-05.
-const S=[
+const CUR=[
 {id:'yo3db',f:3.5,c:'YO3DB',m:{l:'Bucharest',u:'',k:'about'},
  en:['Station ID','Daniel Butnar','Electronics, telecommunications and IT at Politehnica Bucharest, taught in German. Java first, now TypeScript. Learning backend the slow way: build small things, break them, write down what broke.'],
  de:['Stationskennung','Daniel Butnar','Elektronik, Telekommunikation und IT an der Politehnica Bukarest, auf Deutsch. Zuerst Java, jetzt TypeScript. Backend lerne ich auf die langsame Art: kleine Dinge bauen, kaputt machen, aufschreiben, was kaputtging.'],
@@ -145,9 +145,9 @@ const S=[
  de:['Experiment','murmuration','Ein Starenschwarm in der Dämmerung, der schreibt, was du tippst. Ziehen, um als Falke zu jagen, tippen, um zu klatschen.'],
  ro:['Experiment','murmuration','Un stol de grauri în amurg care scrie orice tastezi. Trage ca să vânezi ca un șoim, atinge ca să bați din palme.']},
 {id:'webhooks',f:13.7,c:'HMC',m:{l:'TypeScript',u:'nextjs-webhook-engine-lite',s:1},
- en:['Library · archived','nextjs-webhook-engine-lite','Timing-safe HMAC verification and distributed Redis REST idempotency locks for Next.js App Router webhooks. No stream lockups, no duplicate deliveries.'],
- de:['Bibliothek · archiviert','nextjs-webhook-engine-lite','Zeitkonstante HMAC-Prüfung und verteilte Idempotenz-Locks über Redis REST für Webhooks im Next.js App Router. Keine blockierten Streams, keine doppelten Zustellungen.'],
- ro:['Bibliotecă · arhivată','nextjs-webhook-engine-lite','Verificare HMAC în timp constant și blocări de idempotență distribuite prin Redis REST pentru webhook-uri în Next.js App Router. Fără fluxuri blocate, fără livrări duble.']},
+ en:['Library','nextjs-webhook-engine-lite','Timing-safe HMAC verification and distributed Redis REST idempotency locks for Next.js App Router webhooks. No stream lockups, no duplicate deliveries.'],
+ de:['Bibliothek','nextjs-webhook-engine-lite','Zeitkonstante HMAC-Prüfung und verteilte Idempotenz-Locks über Redis REST für Webhooks im Next.js App Router. Keine blockierten Streams, keine doppelten Zustellungen.'],
+ ro:['Bibliotecă','nextjs-webhook-engine-lite','Verificare HMAC în timp constant și blocări de idempotență distribuite prin Redis REST pentru webhook-uri în Next.js App Router. Fără fluxuri blocate, fără livrări duble.']},
 {id:'serpentina',f:17.6,c:'SRP',m:{l:'TypeScript',u:'serpentina-transfers'},
  en:['Concept site','Serpentina Transfers','A website for a fictional airport-transfer company in Brașov, built as a portfolio piece.'],
  de:['Konzept-Website','Serpentina Transfers','Eine Website für ein erfundenes Flughafentransfer-Unternehmen in Kronstadt, als Portfolio-Projekt gebaut.'],
@@ -166,18 +166,46 @@ const S=[
  ro:['QSL · contact','Disponibil','Caut un rol de suport clienți sau suport tehnic în limba germană, la distanță, cât îmi termin studiile. Germană și română native, engleză fluent.']}
 ];
 const UI={
- en:{lede:'Telecom student at Politehnica Bucharest. Every project below is a station on the band. Drag across the spectrum to tune in.',hint:'Drag, scroll or use the arrow keys to tune',tune:'Between stations',noise:'Only static here. Keep tuning.',on:'Sound on',off:'Sound off',repo:'Repository',star:'star',win:'Winner',lang:'Language',li:'LinkedIn',gh:'GitHub',ft:'Snapshot of github.com/danielbutnar, 5 December 2026. One HTML file, no libraries.',scan:'Scanning'},
- de:{lede:'Telekom-Student an der Politehnica Bukarest. Jedes Projekt unten ist ein Sender auf dem Band. Zieh über das Spektrum, um einzustellen.',hint:'Ziehen, scrollen oder Pfeiltasten zum Abstimmen',tune:'Zwischen den Sendern',noise:'Hier nur Rauschen. Weiter abstimmen.',on:'Ton an',off:'Ton aus',repo:'Repository',star:'Stern',win:'Gewinner',lang:'Sprache',li:'LinkedIn',gh:'GitHub',ft:'Momentaufnahme von github.com/danielbutnar, 5. Dezember 2026. Eine HTML-Datei, keine Bibliotheken.',scan:'Suchlauf'},
- ro:{lede:'Student la Telecomunicații, Politehnica București. Fiecare proiect de mai jos e un post pe bandă. Trage peste spectru ca să prinzi semnalul.',hint:'Trage, derulează sau folosește săgețile ca să cauți',tune:'Între posturi',noise:'Doar paraziți aici. Mai caută.',on:'Sunet pornit',off:'Sunet oprit',repo:'Depozit',star:'stea',win:'Câștigător',lang:'Limbaj',li:'LinkedIn',gh:'GitHub',ft:'Instantaneu al github.com/danielbutnar, 5 decembrie 2026. Un singur fișier HTML, fără biblioteci.',scan:'Căutare'}
+ en:{proj:'Project',arch:'archived',nodesc:'No description on GitHub yet.',site:'Live site',live:'Live from the GitHub API: {n} public repositories, no libraries, one HTML file.',lede:'Telecom student at Politehnica Bucharest. Every project below is a station on the band. Drag across the spectrum to tune in.',hint:'Drag, scroll or use the arrow keys to tune',tune:'Between stations',noise:'Only static here. Keep tuning.',on:'Sound on',off:'Sound off',repo:'Repository',star:'star',win:'Winner',lang:'Language',li:'LinkedIn',gh:'GitHub',ft:'Snapshot of github.com/danielbutnar, 5 December 2026. One HTML file, no libraries.',scan:'Scanning'},
+ de:{proj:'Projekt',arch:'archiviert',nodesc:'Noch keine Beschreibung auf GitHub.',site:'Live-Seite',live:'Live aus der GitHub-API: {n} öffentliche Repositories, keine Bibliotheken, eine HTML-Datei.',lede:'Telekom-Student an der Politehnica Bukarest. Jedes Projekt unten ist ein Sender auf dem Band. Zieh über das Spektrum, um einzustellen.',hint:'Ziehen, scrollen oder Pfeiltasten zum Abstimmen',tune:'Zwischen den Sendern',noise:'Hier nur Rauschen. Weiter abstimmen.',on:'Ton an',off:'Ton aus',repo:'Repository',star:'Stern',win:'Gewinner',lang:'Sprache',li:'LinkedIn',gh:'GitHub',ft:'Momentaufnahme von github.com/danielbutnar, 5. Dezember 2026. Eine HTML-Datei, keine Bibliotheken.',scan:'Suchlauf'},
+ ro:{proj:'Proiect',arch:'arhivat',nodesc:'Încă fără descriere pe GitHub.',site:'Site live',live:'În direct din API-ul GitHub: {n} depozite publice, fără biblioteci, un singur fișier HTML.',lede:'Student la Telecomunicații, Politehnica București. Fiecare proiect de mai jos e un post pe bandă. Trage peste spectru ca să prinzi semnalul.',hint:'Trage, derulează sau folosește săgețile ca să cauți',tune:'Între posturi',noise:'Doar paraziți aici. Mai caută.',on:'Sunet pornit',off:'Sunet oprit',repo:'Depozit',star:'stea',win:'Câștigător',lang:'Limbaj',li:'LinkedIn',gh:'GitHub',ft:'Instantaneu al github.com/danielbutnar, 5 decembrie 2026. Un singur fișier HTML, fără biblioteci.',scan:'Căutare'}
 };
-const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',3:'...--'};
-// keying pattern per station: units of on(1)/off(0), word gap at end
-S.forEach(s=>{const k=[];for(const ch of s.c){for(const d of MC[ch]){k.push(...(d=='.'?[1]:[1,1,1]),0)}k.push(0,0)}k.push(0,0,0,0);s.k=k;s.ms=[...s.c].map(ch=>MC[ch].replace(/\./g,'·').replace(/-/g,'–')).join('  ')});
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+// Public repos as of 2026-12-05; replaced at load by the live GitHub API list. Private repos never appear: the API only returns public ones.
+const SNAP=[
+{name:'afterlight',language:'HTML',description:'AFTERLIGHT — the first website that dreams. Single-file WebGL hackathon entry.',pushed_at:'2026-12-05'},
+{name:'shortwave',language:'HTML',homepage:'https://danielbutnar.github.io/shortwave/',pushed_at:'2026-12-05'},
+{name:'murmuration',language:'HTML',homepage:'https://danielbutnar.github.io/murmuration/',pushed_at:'2026-12-05'},
+{name:'night-teller',language:'TypeScript',pushed_at:'2026-12-04'},
+{name:'undercard-qloo',language:'TypeScript',homepage:'https://undercard-daniel-51ed.vercel.app',pushed_at:'2026-10-30'},
+{name:'comma-below',language:'Python',pushed_at:'2026-10-10'},
+{name:'drum-bun',language:'TypeScript',pushed_at:'2026-10-04'},
+{name:'danielbutnar.github.io',language:'TypeScript',homepage:'https://danielbutnar.github.io/',pushed_at:'2026-09-27'},
+{name:'serpentina-transfers',language:'TypeScript',pushed_at:'2026-09-26'},
+{name:'nextjs-webhook-engine-lite',language:'TypeScript',stargazers_count:1,archived:true,pushed_at:'2026-09-15'}];
+const SKIP=new Set(['danielbutnar','shortwave']);
+function callFor(n,used){const L=n.toUpperCase().replace(/[^A-Z0-9]/g,'');const cons=L.replace(/[AEIOU0-9]/g,'');
+  for(const c of [L[0]+cons.slice(1,3),L.slice(0,3),L[0]+cons.slice(-2),L[0]+L.slice(-2)])if(c&&c.length===3&&!used.has(c)){used.add(c);return c}
+  for(let i=2;;i++){const c=L.slice(0,2)+i;if(!used.has(c)){used.add(c);return c}}}
+function prep(s){const k=[];for(const ch of s.c){for(const d of MC[ch]||'.'){k.push(...(d=='.'?[1]:[1,1,1]),0)}k.push(0,0)}k.push(0,0,0,0);s.k=k;s.ms=[...s.c].map(ch=>(MC[ch]||'').replace(/\./g,'·').replace(/-/g,'–')).join('  ');return s}
+function build(repos){
+  const byU={};CUR.forEach(c=>{if(c.m.u)byU[c.m.u]=c});const used=new Set(CUR.map(c=>c.c));
+  const pub=repos.filter(r=>r&&r.name&&!r.fork&&!r.private&&!SKIP.has(r.name));
+  const rank=r=>{const i=CUR.indexOf(byU[r.name]);return i<0?99:i};
+  pub.sort((a,b)=>rank(a)-rank(b)||String(b.pushed_at).localeCompare(String(a.pushed_at)));
+  const mid=pub.map(r=>{const c=byU[r.name],a=!!r.archived,m={l:r.language||(c&&c.m.l)||'',u:r.name,s:r.stargazers_count||0,a,h:r.homepage||''};
+    const o=c?{id:c.id,c:c.c,m}:{id:r.name.replace(/[^\w-]/g,'-'),c:callFor(r.name,used),m};
+    for(const l of ['en','de','ro']){const u=UI[l],t=c?[...c[l]]:[u.proj,r.name,r.description||u.nodesc];if(a)t[0]+=' · '+u.arch;o[l]=t}
+    return o});
+  const all=[CUR.find(c=>c.id==='yo3db'),...mid,...CUR.filter(c=>c.id==='erasmus'||c.id==='qsl')];
+  all.forEach((s,i)=>{s.f=Math.round((3.5+i*(27.6-3.5)/(all.length-1))*10)/10;prep(s)});return all}
+let S=build(SNAP);
 
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FMIN=2.5,FMAX=29.5,W=.32;
-let lang='en',f=3.5,target=null,lastInput=performance.now(),locked=null,dirty=true,soundOn=false,ac=null,ng,tg,frame=100000;
+let liveN=0,lang='en',f=3.5,target=null,lastInput=performance.now(),locked=null,dirty=true,soundOn=false,ac=null,ng,tg,frame=100000;
 try{const q=localStorage.getItem('sw-lang');if(UI[q])lang=q}catch(e){}
 
 function strength(fr){let best=null,b=0;for(const s of S){const v=Math.exp(-(((fr-s.f)/W)**2));if(v>b){b=v;best=s}}return{s:best,v:b}}
@@ -242,9 +270,10 @@ function render(sv,t){
   $('cs').textContent=garble(s.c,cl,t);$('mo').textContent=s.ms;
   $('tg').textContent=garble(tag,cl,t);$('tt').textContent=garble(title,cl,t);$('bd').textContent=garble(body,cl,t);
   const m=s.m,links=[];
-  if(m.l)links.push(`<span>${u.lang}: ${m.l}</span>`);
+  if(m.l)links.push(`<span>${u.lang}: ${esc(m.l)}</span>`);
   if(m.s)links.push(`<span>${m.s} ${u.star}</span>`);
-  if(m.u)links.push(`<a href="${GH+m.u}">${u.repo} ↗</a>`);
+  if(m.u)links.push(`<a href="${esc(GH+m.u)}">${u.repo} ↗</a>`);
+  if(/^https:\/\//.test(m.h||''))links.push(`<a href="${esc(m.h)}">${u.site} ↗</a>`);
   if(m.k)links.push(`<a href="https://www.linkedin.com/in/danielbutnar">${u.li} ↗</a>`,`<a href="https://github.com/danielbutnar">${u.gh} ↗</a>`);
   const html=cl>.6?links.join(''):'';if($('mt').innerHTML!==html)$('mt').innerHTML=html;
 }
@@ -252,14 +281,14 @@ function meter(sv){const n=Math.round(sv*12);[...$('sm').children].forEach((e,i)
 $('sm').innerHTML='<i></i>'.repeat(12);
 
 // ---- stations list ----
-function list(){$('ls').innerHTML=S.map(s=>`<li><button data-id="${s.id}"><b>${s.f.toFixed(1)}</b>${s[lang][1]}</button></li>`).join('')}
+function list(){$('ls').innerHTML=S.map(s=>`<li><button data-id="${esc(s.id)}"><b>${s.f.toFixed(1)}</b>${esc(s[lang][1])}</button></li>`).join('')}
 $('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=S.find(x=>x.id===b.dataset.id);tuneTo(s.f,true)});
 
 function tuneTo(fr,user){target=clamp(fr,FMIN,FMAX);if(user)poke()}
 function poke(){lastInput=performance.now();$('hint').style.opacity=0}
 function setLang(l){lang=l;document.documentElement.lang=l;try{localStorage.setItem('sw-lang',l)}catch(e){}
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
-  const u=UI[l];$('lede').textContent=u.lede;$('hint').textContent=u.hint;$('ft').textContent=u.ft;$('snd').textContent=soundOn?u.on:u.off;list();locked=null;dirty=true}
+  const u=UI[l];$('lede').textContent=u.lede;$('hint').textContent=u.hint;$('ft').textContent=liveN?u.live.replace('{n}',liveN):u.ft;$('snd').textContent=soundOn?u.on:u.off;list();locked=null;dirty=true}
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 
 // ---- input ----
@@ -320,6 +349,10 @@ function tick(now){
 const ro=new ResizeObserver(size);ro.observe(wf);ro.observe(osc);
 const h=location.hash.slice(1),hs=S.find(s=>s.id===h);if(hs)f=hs.f;
 setLang(lang);size();
+function apply(js){const id=strength(f).s.id;S=build(js);liveN=js.filter(r=>!r.fork&&!r.private).length;setLang(lang);const s=S.find(x=>x.id===id);if(s)tuneTo(s.f);drawScale();dirty=true}
+(async()=>{try{let js=null;try{js=JSON.parse(sessionStorage.getItem('sw-repos'))}catch(e){}
+  if(!js){const r=await fetch('https://api.github.com/users/danielbutnar/repos?per_page=100&type=owner&sort=pushed');if(!r.ok)return;js=await r.json();try{sessionStorage.setItem('sw-repos',JSON.stringify(js))}catch(e){}}
+  if(Array.isArray(js)&&js.length)apply(js)}catch(e){}})();
 if(document.fonts)document.fonts.ready.then(drawScale);
 if(matchMedia('(prefers-color-scheme: dark)').addEventListener)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawScale);
 new MutationObserver(drawScale).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

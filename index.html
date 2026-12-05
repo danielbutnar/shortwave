@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniel Butnar · YO3DB</title>
+<meta name="description" content="Daniel Butnar's profile as a shortwave receiver: every project is a station. Tune in.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, exact instrument; a student who builds radios of words.
+   IDEA: a shortwave receiver. Each project broadcasts on its own frequency; text is only as clear as the signal.
+   PICTURE: a live waterfall spectrum where every carrier keys its own Morse call sign, with a red dial needle.
+   COLOUR and TYPE: printed faceplate paper, black ink, signal red needle; the screen runs blue, teal, yellow. Archivo, wide for the name, condensed for the dial.
+   LAYOUT: name, then the waterfall at full width, then readout beside the decoded message, then the station list. */
+:root{color-scheme:light dark;--bg:light-dark(#ebe7de,#121211);--panel:light-dark(#f6f3ec,#1b1b19);--ink:light-dark(#141412,#ece8de);--mute:light-dark(#5d5a52,#9c978b);--rule:light-dark(#c9c3b6,#34332f);--red:#e0301e;--scr:#05080d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-top:clamp(24px,4vw,48px);padding-bottom:20px}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--panel)}
+.seg button,.snd{min-height:40px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:none;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.snd{border:1px solid var(--rule);background:var(--panel)}
+.snd[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.clock{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* receiver */
+.rx{position:relative;border-radius:14px;overflow:hidden;background:var(--scr);box-shadow:0 1px 0 #fff3 inset,0 18px 40px -24px #000a;touch-action:none;cursor:ew-resize;user-select:none}
+.rx:focus-visible{outline-offset:4px}
+#wf{display:block;width:100%;height:clamp(220px,42vh,420px)}
+#sc{display:block;width:100%;height:58px;background:var(--panel)}
+.needle{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--red);box-shadow:0 0 12px var(--red);pointer-events:none}
+.needle::after{content:"";position:absolute;bottom:0;left:-6px;border:7px solid transparent;border-bottom-color:var(--red)}
+.hint{position:absolute;left:14px;top:12px;font-size:13px;color:#c9d3df;opacity:.75;pointer-events:none;transition:opacity .6s}
+/* readout + message */
+.deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+.freq{font-size:clamp(40px,5.4vw,52px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 75;white-space:nowrap}
+.freq small{font-size:16px;font-weight:500;color:var(--mute);margin-left:6px}
+.call{margin-top:8px;font-weight:700;font-variation-settings:"wdth" 125;color:var(--red);min-height:1.5em}
+.morse{color:var(--mute);font-size:14px;letter-spacing:.12em;min-height:1.5em;overflow:hidden;white-space:nowrap}
+.sm{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:16px 0 6px;height:14px}
+.sm i{border-radius:2px;background:var(--rule)}
+.sm i.on{background:var(--ink)}.sm i.on.hot{background:var(--red)}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+#osc{display:block;width:100%;height:90px;margin-top:14px;border-radius:8px;background:var(--scr)}
+.msg{display:flex;flex-direction:column;min-height:100%}
+.tag{font-size:13px;color:var(--mute);min-height:1.4em}
+.msg h2{margin:6px 0 10px;font-size:clamp(28px,3.4vw,36px);line-height:1.08;font-variation-settings:"wdth" 110;text-wrap:balance;overflow-wrap:anywhere}
+.msg p{margin:0;font-size:17px;max-width:62ch;min-height:5em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:18px;font-size:14px;color:var(--mute)}
+.meta a{color:var(--ink);font-weight:600}
+.badge{color:var(--red);font-weight:700}
+.noise{color:var(--mute)}
+/* station list */
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.list button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center}
+.list button b{font-variant-numeric:tabular-nums;font-weight:500;color:var(--mute)}
+.list button[aria-current=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:28px 0 40px;margin-top:28px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){.deck{grid-template-columns:minmax(0,1fr)}.msg{order:-1}#wf{height:240px}header{align-items:start}}
+@media(prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Daniel Butnar</h1>
+    <p class="lede" id="lede">Telecom student at Politehnica Bucharest. Every project below is a station on the band. Drag across the spectrum to tune in.</p>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Language">
+      <button data-l="en" aria-pressed="true">EN</button><button data-l="de" aria-pressed="false" lang="de">DE</button><button data-l="ro" aria-pressed="false" lang="ro">RO</button>
+    </div>
+    <button class="snd" id="snd" aria-pressed="false">Sound off</button>
+    <span class="clock" id="clk"></span>
+  </div>
+</header>
+
+<div class="rx" id="rx" tabindex="0" role="slider" aria-label="Tuning dial, megahertz" aria-valuemin="2.5" aria-valuemax="29.5" aria-valuenow="3.5">
+  <canvas id="wf"></canvas>
+  <canvas id="sc" aria-hidden="true"></canvas>
+  <div class="needle" id="ndl"></div>
+  <div class="hint" id="hint">Drag, scroll or use the arrow keys to tune</div>
+</div>
+
+<div class="deck">
+  <section class="card" aria-label="Receiver readout">
+    <div class="freq"><span id="fq">3.500</span><small>MHz</small></div>
+    <div class="call" id="cs"></div>
+    <div class="morse" id="mo" aria-hidden="true"></div>
+    <div class="sm" id="sm" aria-hidden="true"></div>
+    <div class="lbl"><span>S1</span><span id="sv">S0</span><span>S9+</span></div>
+    <canvas id="osc" aria-hidden="true"></canvas>
+  </section>
+  <section class="card msg" aria-live="off">
+    <div class="tag" id="tg"></div>
+    <h2 id="tt">Tuning</h2>
+    <p id="bd"></p>
+    <div class="meta" id="mt"></div>
+  </section>
+</div>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<ul class="list" id="ls" aria-label="Stations"></ul>
+
+<footer>
+  <span id="ft">Snapshot of github.com/danielbutnar, 5 December 2026. One HTML file, no libraries.</span>
+  <span><a href="https://github.com/danielbutnar">GitHub</a> · <a href="https://www.linkedin.com/in/danielbutnar">LinkedIn</a> · <a href="https://github.com/danielbutnar/shortwave">Source</a></span>
+</footer>
+</div>
+
+<script>
+{
+const GH='https://github.com/danielbutnar/';
+// f: MHz. t/b per language. Real data from the public profile, 2026-12-05.
+const S=[
+{id:'yo3db',f:3.5,c:'YO3DB',m:{l:'Bucharest',u:'',k:'about'},
+ en:['Station ID','Daniel Butnar','Electronics, telecommunications and IT at Politehnica Bucharest, taught in German. Java first, now TypeScript. Learning backend the slow way: build small things, break them, write down what broke.'],
+ de:['Stationskennung','Daniel Butnar','Elektronik, Telekommunikation und IT an der Politehnica Bukarest, auf Deutsch. Zuerst Java, jetzt TypeScript. Backend lerne ich auf die langsame Art: kleine Dinge bauen, kaputt machen, aufschreiben, was kaputtging.'],
+ ro:['Indicativ','Daniel Butnar','Electronică, telecomunicații și IT la Politehnica București, în limba germană. Întâi Java, acum TypeScript. Învăț backend pe calea lentă: construiesc lucruri mici, le stric și notez ce s-a stricat.']},
+{id:'comma-below',f:5.9,c:'CMB',m:{l:'Python',u:'comma-below',w:1},
+ en:['Winner · DEV x Kaggle Benchmarking Challenge','comma-below','Do language models write Romanian ș and ț, or the look-alike ş and ţ with a cedilla? A benchmark across 43 models, scored by code point, not by eye.'],
+ de:['Gewinner · DEV x Kaggle Benchmarking Challenge','comma-below','Schreiben Sprachmodelle das rumänische ș und ț oder die Doppelgänger ş und ţ mit Cedille? Ein Benchmark über 43 Modelle, bewertet nach Codepunkt, nicht nach Augenmaß.'],
+ ro:['Câștigător · DEV x Kaggle Benchmarking Challenge','comma-below','Scriu modelele de limbaj ș și ț românești sau sosiile ş și ţ cu sedilă? Un benchmark pe 43 de modele, notat după codul Unicode, nu după ochi.']},
+{id:'drum-bun',f:7.1,c:'DRB',m:{l:'TypeScript',u:'drum-bun',w:2},
+ en:['Runner-up · DEV Sanity Challenge','drum-bun','A road-trip agent built on Sanity Context: vignettes, tolls and driving rules between Romania, Germany and Austria, priced for your dates.'],
+ de:['Zweiter Platz · DEV Sanity Challenge','drum-bun','Ein Roadtrip-Agent auf Sanity Context: Vignetten, Mautgebühren und Verkehrsregeln zwischen Rumänien, Deutschland und Österreich, berechnet für deine Reisedaten.'],
+ ro:['Locul doi · DEV Sanity Challenge','drum-bun','Un agent pentru drumuri lungi, construit pe Sanity Context: viniete, taxe de drum și reguli între România, Germania și Austria, calculate pentru datele tale.']},
+{id:'undercard',f:9.6,c:'UDC',m:{l:'TypeScript',u:'undercard-qloo'},
+ en:['Hackathon entry','Undercard','The headliners are booked. An AI agent drafts the acts below them from what fans of the town’s venues like on Qloo, with each pick’s evidence and every API call shown.'],
+ de:['Hackathon-Beitrag','Undercard','Die Headliner stehen fest. Ein KI-Agent stellt das Vorprogramm aus dem zusammen, was Fans der lokalen Clubs auf Qloo mögen, mit Belegen für jede Wahl und jedem API-Aufruf sichtbar.'],
+ ro:['Proiect de hackathon','Undercard','Capetele de afiș sunt stabilite. Un agent AI propune trupele din deschidere după ce le place pe Qloo fanilor cluburilor din oraș, cu dovezi pentru fiecare alegere și fiecare apel API la vedere.']},
+{id:'murmuration',f:11.8,c:'MRM',m:{l:'HTML',u:'murmuration'},
+ en:['Experiment','murmuration','A starling murmuration at dusk that writes whatever you type. Drag to hunt as a falcon, tap to clap.'],
+ de:['Experiment','murmuration','Ein Starenschwarm in der Dämmerung, der schreibt, was du tippst. Ziehen, um als Falke zu jagen, tippen, um zu klatschen.'],
+ ro:['Experiment','murmuration','Un stol de grauri în amurg care scrie orice tastezi. Trage ca să vânezi ca un șoim, atinge ca să bați din palme.']},
+{id:'webhooks',f:13.7,c:'HMC',m:{l:'TypeScript',u:'nextjs-webhook-engine-lite',s:1},
+ en:['Library','nextjs-webhook-engine-lite','Timing-safe HMAC verification and distributed Redis REST idempotency locks for Next.js App Router webhooks. No stream lockups, no duplicate deliveries.'],
+ de:['Bibliothek','nextjs-webhook-engine-lite','Zeitkonstante HMAC-Prüfung und verteilte Idempotenz-Locks über Redis REST für Webhooks im Next.js App Router. Keine blockierten Streams, keine doppelten Zustellungen.'],
+ ro:['Bibliotecă','nextjs-webhook-engine-lite','Verificare HMAC în timp constant și blocări de idempotență distribuite prin Redis REST pentru webhook-uri în Next.js App Router. Fără fluxuri blocate, fără livrări duble.']},
+{id:'ursa',f:15.4,c:'URS',m:{l:'JavaScript',u:'ursa-refuge'},
+ en:['Concept site','Ursa refuge','A booking site for a fictional mountain refuge in the Făgăraș Mountains. A generated topographic map, a live night sky, and not one photo.'],
+ de:['Konzept-Website','Ursa-Hütte','Eine Buchungsseite für eine erfundene Berghütte im Fogarascher Gebirge. Eine generierte Höhenkarte, ein Live-Nachthimmel und kein einziges Foto.'],
+ ro:['Site concept','Refugiul Ursa','Un site de rezervări pentru un refugiu montan imaginar din Munții Făgăraș. Hartă topografică generată, cer nocturn în timp real și nicio fotografie.']},
+{id:'serpentina',f:17.6,c:'SRP',m:{l:'TypeScript',u:'serpentina-transfers'},
+ en:['Concept site','Serpentina Transfers','A website for a fictional airport-transfer company in Brașov, built as a portfolio piece.'],
+ de:['Konzept-Website','Serpentina Transfers','Eine Website für ein erfundenes Flughafentransfer-Unternehmen in Kronstadt, als Portfolio-Projekt gebaut.'],
+ ro:['Site concept','Serpentina Transfers','Un site pentru o firmă imaginară de transferuri la aeroport din Brașov, construit ca proiect de portofoliu.']},
+{id:'starter',f:19.9,c:'HKS',m:{l:'JavaScript',u:'hackathon-starter'},
+ en:['Tooling','hackathon-starter','My public starter kit for hackathon entries: the setup I reach for when the clock starts.'],
+ de:['Werkzeug','hackathon-starter','Mein öffentliches Starterkit für Hackathon-Beiträge: das Setup, zu dem ich greife, wenn die Uhr läuft.'],
+ ro:['Unelte','hackathon-starter','Kitul meu public de pornire pentru hackathoane: setup-ul pe care îl folosesc când pornește cronometrul.']},
+{id:'portfolio',f:22.3,c:'PRT',m:{l:'TypeScript',u:'danielbutnar.github.io'},
+ en:['Portfolio','danielbutnar.github.io','React and Firebase, with case studies in English, German and Romanian.'],
+ de:['Portfolio','danielbutnar.github.io','React und Firebase, mit Fallstudien auf Englisch, Deutsch und Rumänisch.'],
+ ro:['Portofoliu','danielbutnar.github.io','React și Firebase, cu studii de caz în engleză, germană și română.']},
+{id:'erasmus',f:24.9,c:'AWU',m:{l:'',u:''},
+ en:['Outside of code','Erasmus+ and Aim With Us','More than 20 international Erasmus+ projects across Europe since 2023. Vice President of Aim With Us, a Romanian NGO, since May 2026: partner organisations, logistics, participants, and grant applications of 80+ pages in English.'],
+ de:['Abseits vom Code','Erasmus+ und Aim With Us','Seit 2023 über 20 internationale Erasmus+-Projekte in ganz Europa. Seit Mai 2026 Vizepräsident von Aim With Us, einer rumänischen NGO: Partnerorganisationen, Logistik, Teilnehmende und Förderanträge mit über 80 Seiten auf Englisch.'],
+ ro:['În afara codului','Erasmus+ și Aim With Us','Peste 20 de proiecte Erasmus+ internaționale în Europa din 2023. Vicepreședinte Aim With Us, un ONG românesc, din mai 2026: organizații partenere, logistică, participanți și cereri de finanțare de peste 80 de pagini în engleză.']},
+{id:'qsl',f:27.6,c:'QSL',m:{l:'',u:'',k:'contact'},
+ en:['QSL · contact','Open to work','Looking for a German-language customer or technical support role, remote, while I finish my degree. German and Romanian native, English fluent.'],
+ de:['QSL · Kontakt','Offen für Angebote','Ich suche eine Stelle im deutschsprachigen Kunden- oder technischen Support, remote, neben dem Studium. Deutsch und Rumänisch als Muttersprachen, Englisch fließend.'],
+ ro:['QSL · contact','Disponibil','Caut un rol de suport clienți sau suport tehnic în limba germană, la distanță, cât îmi termin studiile. Germană și română native, engleză fluent.']}
+];
+const UI={
+ en:{lede:'Telecom student at Politehnica Bucharest. Every project below is a station on the band. Drag across the spectrum to tune in.',hint:'Drag, scroll or use the arrow keys to tune',tune:'Between stations',noise:'Only static here. Keep tuning.',on:'Sound on',off:'Sound off',repo:'Repository',star:'star',win:'Winner',lang:'Language',li:'LinkedIn',gh:'GitHub',ft:'Snapshot of github.com/danielbutnar, 5 December 2026. One HTML file, no libraries.',scan:'Scanning'},
+ de:{lede:'Telekom-Student an der Politehnica Bukarest. Jedes Projekt unten ist ein Sender auf dem Band. Zieh über das Spektrum, um einzustellen.',hint:'Ziehen, scrollen oder Pfeiltasten zum Abstimmen',tune:'Zwischen den Sendern',noise:'Hier nur Rauschen. Weiter abstimmen.',on:'Ton an',off:'Ton aus',repo:'Repository',star:'Stern',win:'Gewinner',lang:'Sprache',li:'LinkedIn',gh:'GitHub',ft:'Momentaufnahme von github.com/danielbutnar, 5. Dezember 2026. Eine HTML-Datei, keine Bibliotheken.',scan:'Suchlauf'},
+ ro:{lede:'Student la Telecomunicații, Politehnica București. Fiecare proiect de mai jos e un post pe bandă. Trage peste spectru ca să prinzi semnalul.',hint:'Trage, derulează sau folosește săgețile ca să cauți',tune:'Între posturi',noise:'Doar paraziți aici. Mai caută.',on:'Sunet pornit',off:'Sunet oprit',repo:'Depozit',star:'stea',win:'Câștigător',lang:'Limbaj',li:'LinkedIn',gh:'GitHub',ft:'Instantaneu al github.com/danielbutnar, 5 decembrie 2026. Un singur fișier HTML, fără biblioteci.',scan:'Căutare'}
+};
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',3:'...--'};
+// keying pattern per station: units of on(1)/off(0), word gap at end
+S.forEach(s=>{const k=[];for(const ch of s.c){for(const d of MC[ch]){k.push(...(d=='.'?[1]:[1,1,1]),0)}k.push(0,0)}k.push(0,0,0,0);s.k=k;s.ms=[...s.c].map(ch=>MC[ch].replace(/\./g,'·').replace(/-/g,'–')).join('  ')});
+
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FMIN=2.5,FMAX=29.5,W=.32;
+let lang='en',f=3.5,target=null,lastInput=performance.now(),locked=null,dirty=true,soundOn=false,ac=null,ng,tg,frame=100000;
+try{const q=localStorage.getItem('sw-lang');if(UI[q])lang=q}catch(e){}
+
+function strength(fr){let best=null,b=0;for(const s of S){const v=Math.exp(-(((fr-s.f)/W)**2));if(v>b){b=v;best=s}}return{s:best,v:b}}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const keyOn=(s,t)=>s.k[Math.floor(t/5)%s.k.length]; // t in frames; 5 frames per unit
+
+// ---- waterfall ----
+const wf=$('wf'),wx=wf.getContext('2d'),sc=$('sc'),sx=sc.getContext('2d'),osc=$('osc'),ox=osc.getContext('2d');
+let WW=0,WH=0,row,buf;
+const PAL=(()=>{const st=[[5,8,13],[16,32,82],[18,98,140],[30,170,150],[160,215,90],[255,236,120],[255,255,240]],o=new Uint8ClampedArray(256*3);for(let i=0;i<256;i++){const p=i/255*(st.length-1),a=Math.floor(p),t=p-a,c0=st[a],c1=st[Math.min(a+1,st.length-1)];for(let j=0;j<3;j++)o[i*3+j]=c0[j]+(c1[j]-c0[j])*t}return o})();
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);
+  const w=Math.round(wf.clientWidth),h=Math.round(wf.clientHeight);
+  if(w!==WW||h!==WH){WW=w;WH=h;wf.width=w;wf.height=h;row=wx.createImageData(w,1);
+    for(let i=-h;i<0;i++)step(i+100000)}
+  sc.width=sc.clientWidth*d;sc.height=sc.clientHeight*d;sx.setTransform(d,0,0,d,0,0);
+  osc.width=osc.clientWidth*d;osc.height=osc.clientHeight*d;ox.setTransform(d,0,0,d,0,0);
+  drawScale();dirty=true;
+}
+const fx=fr=>(fr-FMIN)/(FMAX-FMIN);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function step(t){
+  if(!WW)return;
+  wx.drawImage(wf,0,0,WW,WH-1,0,1,WW,WH-1);
+  const d=row.data,px=WW/(FMAX-FMIN);
+  for(let x=0;x<WW;x++){
+    let v=rnd()*.3+rnd()*.16+.07*Math.sin(x*.013+t*.004)+.05*Math.sin(x*.0021-t*.002);
+    for(const s of S){const dx=(x-fx(s.f)*WW)/Math.max(2,px*.045);if(dx>-8&&dx<8){const on=keyOn(s,t);v+=Math.exp(-dx*dx)*(on?.95:.12)+Math.exp(-dx*dx/9)*(on?.18:.04)}}
+    const c=clamp(Math.round(v*255),0,255)*3;d[x*4]=PAL[c];d[x*4+1]=PAL[c+1];d[x*4+2]=PAL[c+2];d[x*4+3]=255}
+  wx.putImageData(row,0,0);
+}
+function drawScale(){
+  const w=sc.clientWidth,h=sc.clientHeight,cs=getComputedStyle(document.body),ink=cs.color,mute=getComputedStyle($('tg')).color;
+  sx.clearRect(0,0,w,h);sx.fillStyle=ink;sx.strokeStyle=ink;sx.lineWidth=1;
+  const narrow=w<520;
+  for(let m=3;m<=29;m+=.5){const x=Math.round(fx(m)*w)+.5,maj=m%1===0;sx.globalAlpha=maj?.9:.4;sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,maj?10:5);sx.stroke();
+    if(maj&&m%(narrow?5:2)===(narrow?0:1)){sx.globalAlpha=.7;sx.font='500 11px Archivo,sans-serif';sx.textAlign='center';sx.fillText(m,x,23)}}
+  sx.globalAlpha=1;sx.font='700 12px Archivo,sans-serif';sx.textAlign='center';
+  if(narrow)sx.font='700 10px Archivo,sans-serif';
+  S.forEach((s,i)=>{const x=clamp(fx(s.f)*w,14,w-14);sx.fillStyle=locked===s?'#e0301e':mute;sx.fillText(narrow?s.c.slice(0,3):s.c,x,narrow?(i%2?52:38):46)})
+}
+function drawOsc(sv,t){
+  const w=osc.clientWidth,h=osc.clientHeight;ox.clearRect(0,0,w,h);
+  ox.strokeStyle='#1e3a4a';ox.lineWidth=1;ox.beginPath();ox.moveTo(0,h/2);ox.lineTo(w,h/2);ox.stroke();
+  const on=locked?keyOn(locked,t):0;ox.strokeStyle=sv>.6?'#ffe878':'#4fb3a6';ox.lineWidth=1.5;ox.beginPath();
+  for(let x=0;x<=w;x+=2){const y=h/2+(Math.sin(x*.18+t*.35)*(on?.38:.06)*sv+(Math.random()-.5)*(1-sv)*.7)*h;x?ox.lineTo(x,y):ox.moveTo(x,y)}
+  ox.stroke();
+}
+
+// ---- text decode ----
+const GL='░▒·:;~^/\\|=+*%#';
+function garble(str,cl,t){if(cl>=.995)return str;let o='';for(let i=0;i<str.length;i++){const ch=str[i];if(ch===' '){o+=' ';continue}
+  const h=Math.sin((i+1)*12.9898+Math.floor(t/3)*78.233)*43758.5453%1;o+=Math.abs(h)<cl?ch:GL[(i*7+Math.floor(t/2))%GL.length]}return o}
+function render(sv,t){
+  const st=strength(f),s=st.s,u=UI[lang];
+  const cl=RM?(sv>.5?1:0):clamp((sv-.12)/.7,0,1);
+  $('fq').textContent=f.toFixed(3);
+  $('rx').setAttribute('aria-valuenow',f.toFixed(3));$('rx').setAttribute('aria-valuetext',f.toFixed(3)+' MHz'+(sv>.5?', '+s[lang][1]:''));
+  if(sv<.1){$('cs').textContent='';$('mo').textContent='';$('tg').textContent=u.tune;$('tt').textContent=garble(u.noise,.25,t);$('bd').textContent='';$('mt').innerHTML='';$('tt').className='noise';return}
+  $('tt').className='';
+  const [tag,title,body]=s[lang];
+  $('cs').textContent=garble(s.c,cl,t);$('mo').textContent=s.ms;
+  $('tg').textContent=garble(tag,cl,t);$('tt').textContent=garble(title,cl,t);$('bd').textContent=garble(body,cl,t);
+  const m=s.m,links=[];
+  if(m.l)links.push(`<span>${u.lang}: ${m.l}</span>`);
+  if(m.s)links.push(`<span>${m.s} ${u.star}</span>`);
+  if(m.u)links.push(`<a href="${GH+m.u}">${u.repo} ↗</a>`);
+  if(m.k)links.push(`<a href="https://www.linkedin.com/in/danielbutnar">${u.li} ↗</a>`,`<a href="https://github.com/danielbutnar">${u.gh} ↗</a>`);
+  const html=cl>.6?links.join(''):'';if($('mt').innerHTML!==html)$('mt').innerHTML=html;
+}
+function meter(sv){const n=Math.round(sv*12);[...$('sm').children].forEach((e,i)=>{e.className=i<n?(i>=9?'on hot':'on'):''});$('sv').textContent=sv>.95?'S9+':'S'+Math.min(9,Math.round(sv*9))}
+$('sm').innerHTML='<i></i>'.repeat(12);
+
+// ---- stations list ----
+function list(){$('ls').innerHTML=S.map(s=>`<li><button data-id="${s.id}"><b>${s.f.toFixed(1)}</b>${s[lang][1]}</button></li>`).join('')}
+$('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=S.find(x=>x.id===b.dataset.id);tuneTo(s.f,true)});
+
+function tuneTo(fr,user){target=clamp(fr,FMIN,FMAX);if(user)poke()}
+function poke(){lastInput=performance.now();$('hint').style.opacity=0}
+function setLang(l){lang=l;document.documentElement.lang=l;try{localStorage.setItem('sw-lang',l)}catch(e){}
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  const u=UI[l];$('lede').textContent=u.lede;$('hint').textContent=u.hint;$('ft').textContent=u.ft;$('snd').textContent=soundOn?u.on:u.off;list();locked=null;dirty=true}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+
+// ---- input ----
+const rx=$('rx');let drag=false;
+const xf=e=>{const r=rx.getBoundingClientRect();return FMIN+clamp((e.clientX-r.left)/r.width,0,1)*(FMAX-FMIN)};
+rx.addEventListener('pointerdown',e=>{drag=true;rx.setPointerCapture(e.pointerId);target=null;f=xf(e);poke()});
+rx.addEventListener('pointermove',e=>{if(drag){f=xf(e);poke()}});
+const end=()=>{if(!drag)return;drag=false;const st=strength(f);if(st.v>.02&&Math.abs(st.s.f-f)<.7)tuneTo(st.s.f,true)};
+rx.addEventListener('pointerup',end);rx.addEventListener('pointercancel',end);
+rx.addEventListener('wheel',e=>{e.preventDefault();target=null;f=clamp(f+(e.deltaY+e.deltaX)*.004,FMIN,FMAX);poke();clearTimeout(rx._t);rx._t=setTimeout(()=>{const st=strength(f);if(Math.abs(st.s.f-f)<.4)tuneTo(st.s.f,true)},260)},{passive:false});
+rx.addEventListener('keydown',e=>{const i=S.indexOf(strength(f).s);let k=true;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){target=null;f=clamp(f+(e.shiftKey?.5:.05),FMIN,FMAX)}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){target=null;f=clamp(f-(e.shiftKey?.5:.05),FMIN,FMAX)}
+  else if(e.key==='PageUp'||e.key===']')tuneTo(S[(f>=S[i].f-.01?i+1:i)%S.length].f);
+  else if(e.key==='PageDown'||e.key==='[')tuneTo(S[(f<=S[i].f+.01?i-1+S.length:i)%S.length].f);
+  else if(e.key==='Home')tuneTo(S[0].f);else if(e.key==='End')tuneTo(S[S.length-1].f);else k=false;
+  if(k){e.preventDefault();poke()}});
+
+// ---- audio (only after a click) ----
+$('snd').addEventListener('click',()=>{
+  soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);$('snd').textContent=soundOn?UI[lang].on:UI[lang].off;
+  try{if(soundOn&&!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+    const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5+(Math.random()*2-1)*.15}
+    const n=ac.createBufferSource();n.buffer=b;n.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1400;bp.Q.value=.6;ng=ac.createGain();ng.gain.value=0;n.connect(bp).connect(ng).connect(ac.destination);n.start();
+    const o=ac.createOscillator();o.frequency.value=680;tg=ac.createGain();tg.gain.value=0;o.connect(tg).connect(ac.destination);o.start()}
+    if(ac)soundOn?ac.resume():ac.suspend()}catch(e){soundOn=false;$('snd').setAttribute('aria-pressed',false)}
+});
+
+// ---- idle scan ----
+let scanAt=0;
+function idle(now){if(drag||now-lastInput<6000)return;if(target!==null&&Math.abs(target-f)>.001)return;
+  if(!scanAt)scanAt=now+3800;if(now<scanAt)return;scanAt=now+4600;
+  const i=S.indexOf(strength(f).s);target=S[(i+1)%S.length].f}
+
+// ---- clock ----
+function clock(){try{$('clk').textContent='Bucharest '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Bucharest',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}catch(e){}}
+setInterval(clock,1000);clock();
+
+// ---- loop ----
+let lastLock=null;
+function tick(now){
+  frame++;
+  if(target!==null){const d=target-f;f+=d*(RM?1:.12);if(Math.abs(d)<.0005){f=target;target=null}}
+  else idle(now);
+  if(now-lastInput<6000)scanAt=0;
+  const st=strength(f),sv=st.v;
+  locked=sv>.5?st.s:null;
+  if(locked!==lastLock){lastLock=locked;drawScale();
+    document.querySelectorAll('#ls button').forEach(b=>b.setAttribute('aria-current',!!locked&&b.dataset.id===locked.id));
+    if(locked){$('live').textContent=locked[lang][1]+'. '+locked[lang][0]+'. '+locked[lang][2];if(now-lastInput<6000)try{history.replaceState(null,'','#'+locked.id)}catch(e){}}}
+  if(!RM)step(frame);
+  if(!RM||dirty||target!==null||drag)render(sv,frame);
+  meter(sv);drawOsc(RM?sv:sv,RM?0:frame);
+  $('ndl').style.left=(fx(f)*100)+'%';
+  if(soundOn&&ac){const on=locked?keyOn(locked,frame):0;ng.gain.setTargetAtTime((1-sv)*.12+.01,ac.currentTime,.03);tg.gain.setTargetAtTime(on*sv*.07,ac.currentTime,.008)}
+  dirty=false;requestAnimationFrame(tick);
+}
+const ro=new ResizeObserver(size);ro.observe(wf);ro.observe(osc);
+const h=location.hash.slice(1),hs=S.find(s=>s.id===h);if(hs)f=hs.f;
+setLang(lang);size();
+if(document.fonts)document.fonts.ready.then(drawScale);
+if(matchMedia('(prefers-color-scheme: dark)').addEventListener)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawScale);
+new MutationObserver(drawScale).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

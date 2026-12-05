@@ -1,8 +1,21 @@
 // Generates an animated waterfall banner (pure SVG + CSS, works in a GitHub README <img>).
 import { writeFileSync } from 'node:fs';
-const out = process.argv[2];
-const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',H:'....',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',W:'.--',Y:'-.--',3:'...--'};
-const S=[[3.5,'YO3DB'],[5.9,'CMB'],[7.1,'DRB'],[9.6,'UDC'],[11.8,'MRM'],[13.7,'HMC'],[17.6,'SRP'],[22.3,'PRT'],[24.9,'AWU'],[27.6,'QSL']];
+const out = process.argv[2] || 'shortwave.svg';
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+// Stations: station ID, every public non-fork repo, then Erasmus+ and QSL. Same order and call signs as the receiver page.
+const CUR={'comma-below':'CMB','drum-bun':'DRB','undercard-qloo':'UDC','murmuration':'MRM','nextjs-webhook-engine-lite':'HMC','serpentina-transfers':'SRP','danielbutnar.github.io':'PRT'};
+const ORDER=Object.keys(CUR),SKIP=new Set(['danielbutnar','shortwave']);
+const res=await fetch('https://api.github.com/users/danielbutnar/repos?per_page=100&type=owner',{headers:process.env.GITHUB_TOKEN?{authorization:'Bearer '+process.env.GITHUB_TOKEN}:{}});
+if(!res.ok)throw new Error('GitHub API '+res.status);
+const repos=(await res.json()).filter(r=>!r.fork&&!r.private&&!SKIP.has(r.name));
+const rank=r=>{const i=ORDER.indexOf(r.name);return i<0?99:i};
+repos.sort((a,b)=>rank(a)-rank(b)||String(b.pushed_at).localeCompare(String(a.pushed_at)));
+const used=new Set(['YO3DB','AWU','QSL',...Object.values(CUR)]);
+function callFor(n){const L=n.toUpperCase().replace(/[^A-Z0-9]/g,''),cons=L.replace(/[AEIOU0-9]/g,'');
+  for(const c of [L[0]+cons.slice(1,3),L.slice(0,3),L[0]+cons.slice(-2),L[0]+L.slice(-2)])if(c&&c.length===3&&!used.has(c)){used.add(c);return c}
+  for(let i=2;;i++){const c=L.slice(0,2)+i;if(!used.has(c)){used.add(c);return c}}}
+const calls=['YO3DB',...repos.map(r=>CUR[r.name]||callFor(r.name)),'AWU','QSL'];
+const S=calls.map((c,i)=>[Math.round((3.5+i*(27.6-3.5)/(calls.length-1))*10)/10,c]);
 const W=1200,H=300,X0=24,X1=1176,TOP=24,BOT=228,U=4; // U px per morse unit
 const fx=f=>X0+(f-2.5)/27*(X1-X0);
 let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -30,9 +43,9 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width
 .c{fill:#ffe878;animation:down linear infinite}
 @keyframes down{to{transform:translateY(var(--p))}}
 .n{font:500 11px Archivo,'Helvetica Neue',Arial,sans-serif;fill:#141412;fill-opacity:.7;text-anchor:middle}
-.l{font:700 12px Archivo,'Helvetica Neue',Arial,sans-serif;fill:#5d5a52;text-anchor:middle;animation:lock 15s steps(1) infinite}
-@keyframes lock{0%{fill:#e0301e}8.33%{fill:#5d5a52}}
-.nd{animation:scan 15s cubic-bezier(.7,0,.3,1) infinite}
+.l{font:700 12px Archivo,'Helvetica Neue',Arial,sans-serif;fill:#5d5a52;text-anchor:middle;animation:lock ${(S.length*1.25).toFixed(2)}s steps(1) infinite}
+@keyframes lock{0%{fill:#e0301e}${(100/S.length).toFixed(2)}%{fill:#5d5a52}}
+.nd{animation:scan ${(S.length*1.25).toFixed(2)}s cubic-bezier(.7,0,.3,1) infinite}
 @keyframes scan{${S.map(([f],i)=>{const p=(i/S.length*100);return `${p.toFixed(2)}%{transform:translateX(${(fx(f)-fx(3.5)).toFixed(1)}px)}${(p+100/S.length*.75).toFixed(2)}%{transform:translateX(${(fx(f)-fx(3.5)).toFixed(1)}px)}`}).join('')}100%{transform:translateX(0)}}
 .t{font:800 36px Archivo,'Helvetica Neue',Arial,sans-serif;fill:#ece8de;letter-spacing:-.5px}
 .s{font:500 16px Archivo,'Helvetica Neue',Arial,sans-serif;fill:#c9d3df}

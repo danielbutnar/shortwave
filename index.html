@@ -181,8 +181,7 @@ const SNAP=[
 {name:'undercard-qloo',language:'TypeScript',homepage:'https://undercard-daniel-51ed.vercel.app',pushed_at:'2026-10-30'},
 {name:'comma-below',language:'Python',pushed_at:'2026-10-10'},
 {name:'drum-bun',language:'TypeScript',pushed_at:'2026-10-04'},
-{name:'danielbutnar.github.io',language:'TypeScript',homepage:'https://danielbutnar.github.io/',pushed_at:'2026-09-27'},
-{name:'nextjs-webhook-engine-lite',language:'TypeScript',stargazers_count:1,archived:true,pushed_at:'2026-09-15'}];
+{name:'danielbutnar.github.io',language:'TypeScript',homepage:'https://danielbutnar.github.io/',pushed_at:'2026-09-27'}];
 const SKIP=new Set(['danielbutnar','shortwave']);
 function callFor(n,used){const L=n.toUpperCase().replace(/[^A-Z0-9]/g,'');const cons=L.replace(/[AEIOU0-9]/g,'');
   for(const c of [L[0]+cons.slice(1,3),L.slice(0,3),L[0]+cons.slice(-2),L[0]+L.slice(-2)])if(c&&c.length===3&&!used.has(c)){used.add(c);return c}
@@ -349,9 +348,11 @@ const ro=new ResizeObserver(size);ro.observe(wf);ro.observe(osc);
 const h=location.hash.slice(1),hs=S.find(s=>s.id===h);if(hs)f=hs.f;
 setLang(lang);size();
 function apply(js){const id=strength(f).s.id;S=build(js);liveN=js.filter(r=>!r.fork&&!r.private).length;setLang(lang);const s=S.find(x=>x.id===id);if(s)tuneTo(s.f);drawScale();dirty=true}
-(async()=>{try{let js=null;try{js=JSON.parse(sessionStorage.getItem('sw-repos'))}catch(e){}
-  if(!js){const r=await fetch('https://api.github.com/users/danielbutnar/repos?per_page=100&type=owner&sort=pushed');if(!r.ok)return;js=await r.json();try{sessionStorage.setItem('sw-repos',JSON.stringify(js))}catch(e){}}
-  if(Array.isArray(js)&&js.length)apply(js)}catch(e){}})();
+let sig='';
+async function sync(){try{let js=null;try{const c=JSON.parse(sessionStorage.getItem('sw-repos2'));if(c&&Date.now()-c.t<120000)js=c.d}catch(e){}
+  if(!js){const r=await fetch('https://api.github.com/users/danielbutnar/repos?per_page=100&type=owner&sort=pushed',{cache:'no-store'});if(!r.ok)return;js=await r.json();try{sessionStorage.setItem('sw-repos2',JSON.stringify({t:Date.now(),d:js}))}catch(e){}}
+  if(!Array.isArray(js)||!js.length)return;const k=js.map(r=>r.name+(r.archived?'*':'')+(r.description||'')).sort().join('|');if(k!==sig){sig=k;apply(js)}}catch(e){}}
+sync();setInterval(()=>{if(!document.hidden)sync()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if(document.fonts)document.fonts.ready.then(drawScale);
 if(matchMedia('(prefers-color-scheme: dark)').addEventListener)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawScale);
 new MutationObserver(drawScale).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

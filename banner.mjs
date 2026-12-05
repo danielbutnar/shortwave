@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 const out = process.argv[2];
 const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',H:'....',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',W:'.--',Y:'-.--',3:'...--'};
-const S=[[3.5,'YO3DB'],[5.9,'CMB'],[7.1,'DRB'],[9.6,'UDC'],[11.8,'MRM'],[13.7,'HMC'],[15.4,'URS'],[17.6,'SRP'],[19.9,'HKS'],[22.3,'PRT'],[24.9,'AWU'],[27.6,'QSL']];
+const S=[[3.5,'YO3DB'],[5.9,'CMB'],[7.1,'DRB'],[9.6,'UDC'],[11.8,'MRM'],[13.7,'HMC'],[17.6,'SRP'],[22.3,'PRT'],[24.9,'AWU'],[27.6,'QSL']];
 const W=1200,H=300,X0=24,X1=1176,TOP=24,BOT=228,U=4; // U px per morse unit
 const fx=f=>X0+(f-2.5)/27*(X1-X0);
 let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
